@@ -31,12 +31,12 @@ HashTable每次扩容的是素数、奇数，使得哈希结果更均匀，减�
 - 引用传递   
 引用数据类型，eg：数组、字符串（本质是字符数组）、List、类等
 
-### volatile、synchronized和AtomicInteger
-- volatile  
+### Volatile、Synchronized和AtomicInteger
+- Volatile  
 简单变量修饰符，**原理在于将主内存区域中的变量值瞬时同步到每个线程的变量存储区域，实现线程同步**，一定程度上保证变量操作是原子级别的。  
 PS：如果变量的值由自身的上一个值决定时（如：n++，n=n+1），该操作将不会是原子级别，此时如果要保证原子性，需要使用synchronized修饰。
 
-- synchronized  
+- Synchronized  
 代码块或方法修饰符，保证一段代码或方法同步执行。原理在于**通过加对象锁或类锁实现代码或方法的同步执行**。
 
 - AtomicInteger  
