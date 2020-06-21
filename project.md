@@ -15,4 +15,8 @@
         使用SearcherManager管理IndexReader的关闭和重建，从而实现近实时搜索。
     - 复杂组合查询
     使用BooleanQuery，并加入交、并集合运算，及排序实现复杂查询
-        
+    - 商品检索提示及热门搜索
+    商品检索提示，就是简单搜索词，并返回相似度最高的几个；热门搜索，就是将索引按搜索频率逆序排序，返回搜索频率最高的几个。        
+- 买卖家聊天
+采用[Netty](https://github.com/Flowers-bloom/Interview/wiki/Netty)技术实现
+    - 自定义编写传输协议、序列化方式、编码器、解码器、以及handler类
