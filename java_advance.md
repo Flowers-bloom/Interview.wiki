@@ -26,3 +26,105 @@
     与流的不同之处：流分输入流和输出流，是单向的；而通道是双向的，同一时刻可以出现输入和输出
     - 多路复用器Selector   
     当某个channel发生读或者写时，就会被selector轮询出来，然后获取就绪selection的集合，进行IO操作。由于JDK使用epoll代替传统的selector实现，epoll没有最大并发连接数限制
+
+## 生产者消费者模型
+```java
+/**
+ * @Author neuq-xjh
+ * @Date 2020/6/23 0023
+ * @Description
+ */
+public class Procedure {
+
+    public static void main(String[] args) {
+        Procedure procedure = new Procedure();
+
+        new Thread(() ->  {
+
+            for (int i=0; i<100; i++) {
+                new Thread(procedure.new Producer()).start();
+
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }).start();
+
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        new Thread(() ->  {
+
+            for (int i=0; i<100; i++) {
+                new Thread(procedure.new Consumer()).start();
+
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }).start();
+
+//        new Thread(procedure.new Producer()).start();
+//        new Thread(procedure.new Consumer()).start();
+//
+//        new Thread(procedure.new Producer()).start();
+//        new Thread(procedure.new Consumer()).start();
+//
+//        new Thread(procedure.new Producer()).start();
+//        new Thread(procedure.new Consumer()).start();
+    }
+
+    private static int COUNT = 0;
+    private static int BUFFER_SIZE = 10;
+    private static String LOCK = "lock";
+
+    class Producer implements Runnable {
+        @Override
+        public void run() {
+            synchronized (LOCK) {
+                while (COUNT == BUFFER_SIZE) {
+                    try {
+                        LOCK.wait();
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+
+                COUNT++;
+                System.out.println("生产者生产，数量：" + COUNT);
+                LOCK.notifyAll();
+            }
+        }
+    }
+
+    class Consumer implements Runnable {
+        @Override
+        public void run() {
+            synchronized (LOCK) {
+                while (COUNT == 0) {
+                    try {
+                        LOCK.wait();
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+
+                COUNT--;
+                System.out.println("消费者消费， 数量：" + COUNT);
+                LOCK.notifyAll();
+            }
+        }
+    }
+}
+
+```
+
+其他方法：
+- 使用阻塞队列BlockingQueue
