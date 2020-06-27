@@ -74,7 +74,7 @@ Runable接口的run方法的返回值是void，而Callable接口的call方法的
 通过在线程之间共享对象就可以了，然后通过wait/notify/notifyAll、await/signal/signalAll进行唤起和等待，比方说阻塞队列BlockingQueue就是为线程之间共享数据而设计的
 
 ### 6、sleep和wait的区别，wait和notify（notifyAll）释放锁时的区别
-两者都是阻塞当前线程的方法，sleep方法是线程类Thread的静态方法，它阻塞时**对象的锁依然保持**；wait是Object类的方法，调用时**当前线程会立即对象的锁**。
+两者都是阻塞当前线程的方法，sleep方法是线程类Thread的静态方法，它阻塞时**对象的锁依然保持**；wait是Object类的方法，调用时**当前线程会立即释放对象的锁**。
 
 wait是立即释放对象锁，而notify（notifyAll）则需要等待线程剩余代码执行完才会释放锁。
 
