@@ -1,4 +1,27 @@
 # Java进阶
+## 线程和进程的区别
+- 根本区别：进程是操作系统分配资源的基本单位，而进程是处理器任务调度和执行的基本单位
+- 资源开销：进程有独立的代码和数据空间，切换需要较大的开销；而同一类线程共享代码和数据空间，切换代价小
+- 包含关系：一个进程可能包含多个线程来执行，所以，可以说，线程是进程的一部分
+- 执行过程：一个进程有独立的程序入口、顺序执行序列、程序出口，而线程必须依存在应用程序中
+
+## 线程同步与互斥
+### 同步
+两个或两个以上进程或线程在运行过程中协同步调，按预定的先后顺序运行。比如线程A的运行要依赖线程B产生的数据
+### 互斥
+就是一个资源同一时刻只能被一个进程或线程占用
+
+## 四大引用类型
+强引用 > 软引用 > 弱引用 > 虚引用 （引用级别）
+### 强引用
+默认使用new的对象为强引用。即使内存空间不够，也不会回收该对象
+### 软引用
+用来描述一些非必须，但仍有用的对象。内存足够时，软引用对象不会被回收，只有在内存不足时，系统会回收软引用对象，通常用于实现缓存。
+### 弱引用
+随时可能被垃圾回收器回收，无论内存是否足够，只要JVM开始进行垃圾回收，那些被弱引用关联的对象都会被回收。
+### 虚引用
+虚引用是所有引用类最脆弱的一个，如果一个对象持有虚引用，那么这个对象随时可能被回收，甚至不能通过get方法来获得其指向的对象。虚引用唯一的作用是，当其指向的对象被回收后，自己被加入到引用队列，用做记录该引用指向的对象已被销毁。
+
 ## IO通信
 ### BIO
 - 特点  
@@ -111,12 +134,62 @@ synchronized是修饰符，而ReentrantLock是类，这是最大的区别。因�
 ### 14、CAS
 CAS，全称为Compare and Swap，即比较-替换，也称之为无锁机制。假设有三个操作数：内存值V、旧的预期值A、要修改的值B，当且仅当预期值A和内存值V相同时，才会将内存值修改为B并返回true，否则什么都不做并返回false。当然CAS一定要volatile变量配合，这样才能保证每次拿到的变量是主内存中最新的那个值，否则旧的预期值A对某条线程来说，永远是一个不会变的值A，只要某次CAS操作失败，永远都不可能成功。
 
+#### ABA问题
+如果一个变量V的初次读取值为A，在准备赋值时检查到它的值还是A，此时，不能说明A的没有发生改变（可能发生的A->B->A的改变）。  
+解决办法：引入版本号，每次访问加1（A-B-A就会变成1A-2B-3A）  
+
+```java
+// CAS原理简单实现
+public class CASTEST{ 
+
+    public static void main(String[] args) {
+        CAS cas = new CAS();
+
+        for (int i=0; i<10; i++) {
+            new Thread(() -> {
+                int expectValue = cas.getValue();
+                int newValue = 100;
+                
+                boolean flag = cas.compareAndSet(expectValue, newValue);
+                System.out.println(flag);
+            });
+        }
+    }
+}
+
+class CAS {
+    private volatile int value;
+
+    public int getValue() {
+        return value;
+    }
+
+    private synchronized int compareAndSwap(int expectValue, int newValue) {
+        int oldValue = this.value;
+
+        if (oldValue == expectValue) {
+            this.value = newValue;
+        }
+
+        return oldValue;
+    }
+
+    public boolean compareAndSet(int expectValue, int newValue) {
+        return expectValue == compareAndSwap(expectValue, newValue);
+    }
+}
+```
+
 ### 15、乐观锁和悲观锁
 - 乐观锁：就像它的名字一样，对于并发间操作产生的线程安全问题持乐观状态，乐观锁认为竞争不总是会发生，因此它不需要持有锁，将CAS比较-替换这两个动作作为一个原子操作尝试去修改内存中的变量，如果失败则表示发生冲突，那么就应该有相应的重试逻辑。
 
 - 悲观锁：还是像它的名字一样，对于并发间操作产生的线程安全问题持悲观状态，悲观锁认为竞争总是会发生，因此每次对某资源进行操作时，都会持有一个独占的锁，就像synchronized，不管三七二十一，直接上了锁就操作资源了。
 
-### 16、生产者消费者模型
+### 16、可重入锁
+可重入锁，简而言之，就是已经持有该对象的锁，可以再次执行需要申请锁的代码。
+synchronized和ReetrantLock都是可重入锁。可重入锁关联一个线程持有者和一个计数器，计数器为0时，表示该锁没有被持有，拿到锁的线程进入时，计数器递增，退出时，计数器递减
+
+### 17、生产者消费者模型
 #### 作用
 - 最重要的作用是**平衡生产者的生产能力和消费者的消费能力，从而提高整个系统的运行效率**
 - 另一个附带功能是**解耦**，减少生产者和消费者之间的联系和制约
@@ -221,3 +294,73 @@ public class Procedure {
 
 其他方法：
 - 使用阻塞队列BlockingQueue
+
+## LRU缓存
+LRU是Least Recently Used 的缩写，翻译过来就是“最近最少使用”，LRU缓存就是使用这种原理实现，简单的说就是缓存一定量的数据，当超过设定的阈值时就把一些过期的数据删除掉。  
+Java里面实现LRU缓存通常有两种选择，一种是使用LinkedHashMap，一种是自己设计数据结构，使用链表+HashMap。
+### LinkedHashMap实现
+其中，也有两种方法，一种是继承（extends），一种是委托（delegation）。委托要比继承优雅些。
+```java
+import java.util.*;
+
+class LRUCache<K,V> extends LinkedHashMap<K, V> {
+    private final int MAX_CACHE_SIZE;
+
+    public LRUCache(int cacheSize) {
+        // 根据cacheSize和加载因子计算Map容量，+1确保当达到cacheSize时不会触发Map的扩容
+        super((int) Math.ceil(cacheSize / 0.75) + 1, 0.75f, true);
+        MAX_CACHE_SIZE = cacheSize;
+    }
+    
+    @Override
+    protected boolean removeEldestEntry(Map.Entry eldEntry) {
+        return size() > MAX_CACHE_SIZE;
+    }
+}
+```
+
+```java
+import java.util.*;
+
+class LRUCache<K,V> {
+    private final int MAX_CACHE_SIZE;
+    private final float DEFLAUT_LOAD_FACTOR = 0.75f;
+    LinkedHashMap<K,V> map;
+
+    public LRUCache(int cacheSize) {
+        MAX_CACHE_SIZE = cacheSize;
+        // 根据cacheSize和加载因子计算Map容量，+1确保当达到cacheSize时不会触发Map的扩容
+        map = new LinkedHashMap<K,V>((int)Math.ceil(cacheSize / DEFLAUT_LOAD_FACTOR)+1, DEFLAUT_LOAD_FACTOR, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry eldEntry) {
+                    return size() > MAX_CACHE_SIZE;
+                }
+            };
+    }
+    
+    // 需要手动将各种操作方法同步
+    public synchronized void put(K key, V value) {
+        map.put(key, value);
+    }
+
+    public synchronized V get(K key) {
+        return map.get(key);
+    }
+
+    public synchronized void remove(K key) {
+        map.remove(key);
+    }
+
+    public synchronized Set<Map.Entry<K, V>> getAll() {
+        return map.entrySet();
+    }
+
+    public synchronized int size() {
+        return map.size();
+    }
+
+    public synchronized void clear() {
+        map.clear();
+    }
+}
+```
