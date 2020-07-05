@@ -22,6 +22,11 @@
 ### 虚引用
 虚引用是所有引用类最脆弱的一个，如果一个对象持有虚引用，那么这个对象随时可能被回收，甚至不能通过get方法来获得其指向的对象。虚引用唯一的作用是，当其指向的对象被回收后，自己被加入到引用队列，用做记录该引用指向的对象已被销毁。
 
+## 缓存算法
+- FIFO（first in first out）：先进先出，比如操作系统中的作业调度
+- LRU（least recently used）：最近最少使用淘汰算法，基于访问时间，比如Redis的回收策略
+- LFU（least frequently used）：最近最少使用淘汰算法，基于访问次数
+
 ## IO通信
 ### BIO
 - 特点  
@@ -364,3 +369,10 @@ class LRUCache<K,V> {
     }
 }
 ```
+
+### CountDownLatch
+CountDownLatch是一个同步工具类，它允许一个或多个线程一直等待，直到其他线程执行完后再执行。  
+原理：CountDownLatch是通过一个计数器来实现的，计数器的初始化值为线程的数量。每当一个线程完成了自己的任务后，计数器的值就相应得减1。当计数器到达0时，表示所有的线程都已完成任务，然后在闭锁上等待的线程就可以恢复执行任务。
+
+### AQS
+全称AbstractQueuedSynchronizer，即抽象的队列同步器。AQS定义了一套多线程访问共享资源的同步器框架，许多同步类实现都依赖于它，如常用的ReentrantLock/Semaphore/CountDownLatch等。  
