@@ -1,6 +1,6 @@
 # Lucene
 ## 简介
-类似于数据库一样的全文检索工具。
+类似于数据库一样的全文检索工具。有文档（Document）、域（Field）、词（Term）等核心概念。
 
 ## 概念理解
 倒排索引，由Term index、Term Dictionary、Posting List组成  
