@@ -1,6 +1,6 @@
 # Lucene
 ## 简介
-类似于数据库一样的全文检索工具。有文档（Document）、域（Field）、词（Term）等核心概念。
+类似于数据库一样的全文检索工具。有文档（Document）、域（Field）、词（Term）等核心概念。支持模糊、精确、匹配、范围、多条件等多种查询方式。
 
 ## 概念理解
 倒排索引，由Term index、Term Dictionary、Posting List组成  
@@ -26,6 +26,20 @@
 | StringField | 只索引但不分词，是否存储可选，所有的字符串会作为一个整体进行索引，例如通常用于id等 |
 | TextField | 索引并分词，是否存储可选，常用于搜索字段 |
 | StoredField | 只存储Field的值 |
+
+
+## 查询方式
+|  查询方式 |  说明 |
+| :------------: | :------------: |
+| TermQuery | 精确查询  |
+| TermRangeQuery | 查询一个范围 | 
+| PrefixQuery | 前缀匹配查询  |
+| WildcardQuery | 通配符查询  |
+| BooleanQuery | 多条件查询  |
+| PhraseQuery | 短语查询  |
+| FuzzyQuery | 模糊查询  |
+| Queryparser| 万能查询（上面的都可以用这个来查询到） |  
+
 
 ## 检索过程
 - 对查询语句进行词法分析，得到一系列词（Term）
