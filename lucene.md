@@ -2,6 +2,17 @@
 ## 简介
 类似于数据库一样的全文检索工具。
 
+## 概念理解
+倒排索引，由Term index、Term Dictionary、Posting List组成  
+
+正排索引：DocId -> Fields的正向对应关系（类似于关系数据库的 id -> name, sex, age）  
+倒排索引：Field -> Posting List（符合某个Term的DocId）（男 -> [1,3,4]）
+
+1）单个Field的值称为Term，[1,3,4]称为Posting List。  
+2）一个Field下会有很多值，如果没有经过处理进行搜索很慢，而**排序之后，使用二分查找**，效率高很多。所以，一个Field下的值经过排序后的序列就是Term Dictionary。  
+3）有了Term Dictionary可以减少比较次数和读磁盘次数。但磁盘的随机读操作太昂贵，所以，还是有必要把一些数据缓存到内存中。但整个Term Dictionary太大，无法完整放到内存，所以有了Term Index，就像是字典的章节目录一样，其**本质是Trie Tree**。    
+
+
 ## 数据类型
 |  名称 |  说明 |
 | :------------: | :------------: |
@@ -39,3 +50,20 @@ dislike : {3}
 
 - 倒排索引用于全文检索，和范围查询
 - 正排索引用于排序和聚合（即分组）操作
+
+## Lucene与Mysql比较
+1）Lucene的Term Index和Term Dictionary对应的就是Mysql的B+Tree功能，为key提供索引。  
+2）Term Index**在内存中以FST形式保存**，占用内存小，查询速度非常快；而Mysql的B+Tree需要**读磁盘**比较，速度慢很多。  
+3）Lucene的**不同数据类型采用不同的索引方式**，Mysql只有B+Tree索引和哈希索引方式  
+4）Lucene可以**使用逻辑操作（AND、OR等）组合使用索引进行检索**，而Mysql必须根据查询场景建立联合索引，且要遵从最左原则。  
+5）Term Dictionary在磁盘上分block存储，一个block使用公共前缀压缩，比如以AB开头的单词把AB省去，相对于B+Tree节省磁盘空间。  
+
+## Lucene的FST存储结构
+优点：  
+- 空间占用小。通过对词典中单词前缀和后缀的重复利用，压缩了存储空间  
+- 查询速度快。O(len(str))的查询时间复杂度。  
+
+构造过程：  
+[FST构造过程](https://developer.aliyun.com/article/21)
+
+FST本质就是一个有向无环图，重复利用了前后缀。
